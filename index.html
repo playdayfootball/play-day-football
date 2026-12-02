@@ -1,1 +1,214 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080d0a">
+<title>PLAYDAY — Football Quiz</title>
+<style>
+:root{--bg:#080d0a;--panel:#111a14;--green:#39f58a;--muted:#91a398;--white:#f4fff7;--line:#26372c}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at top,#14251a 0%,var(--bg) 55%);color:var(--white);font-family:Arial,Helvetica,sans-serif;min-height:100vh}
+button{font:inherit;cursor:pointer}
+.wrap{width:min(100% - 28px,680px);margin:auto;padding:22px 0 42px}
+header{display:flex;align-items:center;justify-content:space-between;margin-bottom:26px}
+.logo{font-size:29px;font-weight:1000;letter-spacing:-1.5px}
+.logo span{color:var(--green)}
+.pill{border:1px solid #285b3b;color:var(--green);padding:7px 11px;border-radius:30px;font-size:10px;font-weight:800;letter-spacing:1px}
+.hero{background:linear-gradient(140deg,#17291d,#101812);border:1px solid var(--line);border-radius:22px;padding:24px 20px;margin-bottom:17px}
+.eyebrow{color:var(--green);font-size:11px;font-weight:900;letter-spacing:2px}
+h1{font-size:clamp(34px,9vw,54px);line-height:.98;letter-spacing:-2px;margin:12px 0}
+h1 span{color:var(--green)}
+.sub{color:var(--muted);font-size:14px;line-height:1.6;margin:0}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:15px 0}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:13px 10px}
+.stat small{display:block;color:var(--muted);font-size:10px;letter-spacing:1px;margin-bottom:7px}
+.stat strong{font-size:21px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:17px 0}
+.tab{background:#121c15;border:1px solid var(--line);border-radius:12px;color:var(--muted);padding:13px;font-weight:800}
+.tab.active{background:#173421;border-color:var(--green);color:var(--green)}
+.game{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:19px}
+.game-top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}
+.tag{color:var(--green);font-size:10px;font-weight:900;letter-spacing:1.5px}
+.counter{color:var(--muted);font-size:12px}
+.track{height:6px;background:#29372d;border-radius:9px;overflow:hidden;margin-bottom:22px}
+.fill{height:100%;width:0;background:var(--green);transition:width .25s}
+.question{font-size:clamp(20px,5vw,26px);line-height:1.25;font-weight:800;margin:0 0 19px}
+.answers{display:grid;gap:10px}
+.answer{width:100%;text-align:left;background:#17221a;border:1px solid #304136;color:var(--white);border-radius:13px;padding:15px;font-weight:700;transition:.15s}
+.answer:active{transform:scale(.99)}
+.answer:disabled{cursor:default;opacity:1}
+.answer.correct{background:#123d25;border-color:var(--green);color:#8cffb8}
+.answer.wrong{background:#3a1c20;border-color:#ff6675;color:#ff9da7}
+.feedback{margin-top:14px;padding:13px;border-radius:12px;background:#1a271e;color:var(--muted);font-size:13px;line-height:1.5}
+.feedback b{color:var(--green)}
+.next,.primary{width:100%;border:0;background:var(--green);color:#07110a;padding:15px;border-radius:13px;font-weight:1000;margin-top:14px}
+.secondary{width:100%;border:1px solid var(--line);background:#17221a;color:var(--white);padding:13px;border-radius:13px;font-weight:800;margin-top:9px}
+.hidden{display:none!important}
+.result{text-align:center;padding:15px 4px}
+.trophy{font-size:48px}
+.result h2{font-size:30px;margin:8px 0}
+.bigscore{font-size:55px;color:var(--green);font-weight:1000;margin:8px}
+.result p{color:var(--muted);line-height:1.5}
+footer{text-align:center;color:#718177;font-size:11px;margin-top:22px;line-height:1.6}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="logo">PLAY<span>DAY</span></div>
+  <div class="pill">FOOTBALL QUIZ</div>
+</header>
+
+<section class="hero">
+  <div class="eyebrow">YOUR DAILY FOOTBALL FIX</div>
+  <h1>KNOW THE<br><span>GAME?</span></h1>
+  <p class="sub">Test your football knowledge. Beat the challenge. Challenge your friends.</p>
+</section>
+
+<div class="stats">
+  <div class="stat"><small>YOUR BEST</small><strong id="best">0</strong></div>
+  <div class="stat"><small>DAILY STREAK</small><strong id="streak">0 🔥</strong></div>
+  <div class="stat"><small>PLAYED</small><strong id="played">0</strong></div>
+</div>
+
+<div class="tabs">
+  <button class="tab active" id="dailyTab" onclick="startGame('daily')">DAILY CHALLENGE</button>
+  <button class="tab" id="practiceTab" onclick="startGame('practice')">PRACTICE MODE</button>
+</div>
+
+<section class="game" id="game">
+  <div class="game-top">
+    <div class="tag" id="category">DAILY CHALLENGE</div>
+    <div class="counter" id="counter">QUESTION 1 / 5</div>
+  </div>
+  <div class="track"><div class="fill" id="progress"></div></div>
+  <h2 class="question" id="question">Loading challenge...</h2>
+  <div class="answers" id="answers"></div>
+  <div class="feedback hidden" id="feedback"></div>
+  <button class="next hidden" id="next" onclick="nextQuestion()">NEXT QUESTION →</button>
+</section>
+
+<section class="game result hidden" id="result">
+  <div class="trophy">🏆</div>
+  <div class="eyebrow">CHALLENGE COMPLETED</div>
+  <h2 id="resultTitle">NICE GAME!</h2>
+  <div class="bigscore" id="finalScore">0/100</div>
+  <p id="resultText">Your football knowledge is growing.</p>
+  <button class="primary" onclick="shareResult()">SHARE MY RESULT ↗</button>
+  <button class="secondary" onclick="startGame('practice')">PLAY PRACTICE MODE</button>
+  <button class="secondary" onclick="startGame('daily')">PLAY DAILY AGAIN</button>
+</section>
+
+<footer>ONE GAME. EVERY DAY. ALL ABOUT FOOTBALL.<br>PLAYDAY is an independent football trivia game.</footer>
+</div>
+
+<script>
+const bank = [
+{c:"LEGENDS",q:"Who has won the most Ballon d'Or awards?",a:["Cristiano Ronaldo","Lionel Messi","Michel Platini","Johan Cruyff"],k:1,e:"Lionel Messi has won the Ballon d'Or eight times."},
+{c:"WORLD CUP",q:"Which country won the 2022 FIFA World Cup?",a:["France","Brazil","Argentina","Germany"],k:2,e:"Argentina beat France in the final, winning on penalties."},
+{c:"CHAMPIONS LEAGUE",q:"Which club has won the most European Cup / UEFA Champions League titles?",a:["Barcelona","AC Milan","Liverpool","Real Madrid"],k:3,e:"Real Madrid are the competition's most successful club."},
+{c:"ICONIC MOMENTS",q:"Who scored the famous 'Hand of God' goal?",a:["Pelé","Diego Maradona","Johan Cruyff","Zinedine Zidane"],k:1,e:"Diego Maradona scored it against England at the 1986 World Cup."},
+{c:"WORLD CUP",q:"Who scored the winning goal in the 2014 World Cup final?",a:["Thomas Müller","Miroslav Klose","Mario Götze","Toni Kroos"],k:2,e:"Mario Götze scored in extra time against Argentina."},
+{c:"SUPERSTARS",q:"Which footballer is nicknamed 'The Egyptian King'?",a:["Riyad Mahrez","Mohamed Salah","Sadio Mané","Omar Marmoush"],k:1,e:"Mohamed Salah earned the nickname during his Liverpool years."},
+{c:"RECORDS",q:"Which country has won the most men's FIFA World Cups?",a:["Germany","Italy","Argentina","Brazil"],k:3,e:"Brazil have won the men's World Cup five times."},
+{c:"WORLD CUP",q:"Who won the Golden Boot at the 2018 World Cup?",a:["Antoine Griezmann","Kylian Mbappé","Harry Kane","Romelu Lukaku"],k:2,e:"Harry Kane scored six goals in Russia."},
+{c:"CAREER MOVES",q:"Which club did Lionel Messi join after leaving Barcelona in 2021?",a:["Manchester City","Inter Miami","Paris Saint-Germain","Juventus"],k:2,e:"Messi joined Paris Saint-Germain in August 2021."},
+{c:"ICONIC MOMENTS",q:"Against which club did Cristiano Ronaldo score his famous 2018 Champions League bicycle kick?",a:["Bayern Munich","Juventus","Atlético Madrid","Liverpool"],k:1,e:"He scored the spectacular overhead kick against Juventus."},
+{c:"LEGENDS",q:"Which Brazilian striker was nicknamed 'O Fenômeno'?",a:["Rivaldo","Ronaldo Nazário","Kaká","Romário"],k:1,e:"Ronaldo Nazário was known around the world as O Fenômeno."},
+{c:"WORLD CUP",q:"Which country hosted the 2010 FIFA World Cup?",a:["Brazil","Germany","South Africa","Japan"],k:2,e:"South Africa became the first African country to host the tournament."},
+{c:"PREMIER LEAGUE",q:"Who scored the fastest goal in Premier League history?",a:["Sadio Mané","Shane Long","Mohamed Salah","Alan Shearer"],k:1,e:"Shane Long scored after 7.69 seconds for Southampton in 2019."},
+{c:"SUPERSTARS",q:"Which club did Erling Haaland join in 2022?",a:["Real Madrid","Manchester United","Manchester City","Bayern Munich"],k:2,e:"Haaland joined Manchester City from Borussia Dortmund."},
+{c:"WORLD CUP",q:"Which goalkeeper won the Golden Glove at the 2018 World Cup?",a:["Manuel Neuer","Thibaut Courtois","Hugo Lloris","Emiliano Martínez"],k:1,e:"Belgium's Thibaut Courtois won the award."},
+{c:"LEGENDS",q:"Which country did Zinedine Zidane represent internationally?",a:["Italy","Spain","France","Algeria"],k:2,e:"Zidane was a key player for France's 1998 World Cup-winning team."},
+{c:"CHAMPIONS LEAGUE",q:"Which team did Liverpool beat in the 2005 Champions League final?",a:["Barcelona","AC Milan","Juventus","Chelsea"],k:1,e:"Liverpool came back from 3–0 down to beat AC Milan on penalties."},
+{c:"SUPERSTARS",q:"What is Kylian Mbappé's nationality?",a:["Belgian","French","Portuguese","Cameroonian"],k:1,e:"Mbappé represents France internationally."},
+{c:"LEGENDS",q:"Which player was known as 'The Black Pearl'?",a:["Pelé","Eusébio","George Weah","Didier Drogba"],k:0,e:"Pelé was famously known as The Black Pearl."},
+{c:"WORLD CUP",q:"Which country won the 2014 FIFA World Cup?",a:["Argentina","Brazil","Germany","Netherlands"],k:2,e:"Germany beat Argentina 1–0 after extra time in the final."},
+{c:"RECORDS",q:"Which player holds the men's international goalscoring record?",a:["Lionel Messi","Cristiano Ronaldo","Ali Daei","Neymar"],k:1,e:"Cristiano Ronaldo holds the men's international scoring record."},
+{c:"CLUB HISTORY",q:"What is the home stadium of FC Barcelona called?",a:["Santiago Bernabéu","Anfield","Camp Nou","San Siro"],k:2,e:"Camp Nou is Barcelona's iconic home stadium."},
+{c:"LEGENDS",q:"Which country did Diego Maradona lead to the 1986 World Cup title?",a:["Italy","Argentina","Uruguay","Mexico"],k:1,e:"Maradona captained Argentina to glory in Mexico."},
+{c:"CHAMPIONS LEAGUE",q:"Which club won the 2023 UEFA Champions League final?",a:["Inter","Real Madrid","Manchester City","Bayern Munich"],k:2,e:"Manchester City beat Inter 1–0 in Istanbul."}
+];
+
+let mode="daily", questions=[], index=0, score=0, answered=false;
+const $=id=>document.getElementById(id);
+const today=()=>new Date().toISOString().slice(0,10);
+function read(key, fallback){try{return JSON.parse(localStorage.getItem(key))??fallback}catch(e){return fallback}}
+function write(key,value){try{localStorage.setItem(key,JSON.stringify(value))}catch(e){}}
+function updateStats(){
+ $("best").textContent=read("pd_best",0);
+ $("streak").textContent=read("pd_streak",0)+" 🔥";
+ $("played").textContent=read("pd_played",0);
+}
+function dailySet(){
+ const day=Math.floor(Date.now()/86400000);
+ return Array.from({length:5},(_,i)=>bank[(day*5+i)%bank.length]);
+}
+function shuffle(arr){let a=[...arr];for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function startGame(which){
+ mode=which;index=0;score=0;answered=false;
+ questions=which==="daily"?dailySet():shuffle(bank).slice(0,10);
+ $("dailyTab").classList.toggle("active",which==="daily");
+ $("practiceTab").classList.toggle("active",which==="practice");
+ $("game").classList.remove("hidden");$("result").classList.add("hidden");
+ render();
+}
+function render(){
+ const q=questions[index];answered=false;
+ $("category").textContent=q.c;
+ $("counter").textContent=`QUESTION ${index+1} / ${questions.length}`;
+ $("progress").style.width=(index/questions.length*100)+"%";
+ $("question").textContent=q.q;
+ $("feedback").classList.add("hidden");$("next").classList.add("hidden");
+ $("answers").innerHTML="";
+ q.a.forEach((answer,n)=>{
+  const b=document.createElement("button");b.className="answer";
+  b.textContent=String.fromCharCode(65+n)+". "+answer;
+  b.onclick=()=>choose(n,b);$("answers").appendChild(b);
+ });
+}
+function choose(n,button){
+ if(answered)return;answered=true;
+ const q=questions[index];
+ [...$("answers").children].forEach((b,i)=>{
+  b.disabled=true;if(i===q.k)b.classList.add("correct");
+ });
+ if(n===q.k)score+=mode==="daily"?20:10;
+ else button.classList.add("wrong");
+ $("feedback").innerHTML=(n===q.k?"<b>✓ CORRECT!</b> ":"<b>✕ NOT QUITE.</b> ")+q.e;
+ $("feedback").classList.remove("hidden");
+ $("next").textContent=index===questions.length-1?"SEE MY RESULTS →":"NEXT QUESTION →";
+ $("next").classList.remove("hidden");
+}
+function nextQuestion(){
+ if(index<questions.length-1){index++;render()}else finish();
+}
+function finish(){
+ $("game").classList.add("hidden");$("result").classList.remove("hidden");
+ const max=questions.length*(mode==="daily"?20:10);
+ $("finalScore").textContent=score+"/"+max;
+ $("resultTitle").textContent=score===max?"PERFECT GAME!":score>=max*.7?"ELITE KNOWLEDGE!":score>=max*.4?"GOOD EFFORT!":"KEEP TRAINING!";
+ $("resultText").textContent=`You got ${score/questions.length} out of ${questions.length} questions right.`;
+ const best=read("pd_best",0);if(score>best)write("pd_best",score);
+ write("pd_played",read("pd_played",0)+1);
+ if(mode==="daily"){
+  const last=read("pd_last_day","");
+  if(last!==today()){
+   const yesterday=new Date(Date.now()-86400000).toISOString().slice(0,10);
+   write("pd_streak",last===yesterday?read("pd_streak",0)+1:1);
+   write("pd_last_day",today());
+  }
+ }
+ updateStats();$("progress").style.width="100%";
+}
+async function shareResult(){
+ const text=`I scored ${score} points on PLAYDAY! ⚽ Can you beat me?`;
+ if(navigator.share){try{await navigator.share({title:"PLAYDAY",text})}catch(e){}}
+ else{try{await navigator.clipboard.writeText(text);alert("Result copied!")}catch(e){alert(text)}}
+}
+updateStats();startGame("daily");
+</script>
+</body>
+</html>
